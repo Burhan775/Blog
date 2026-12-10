@@ -1,0 +1,6 @@
+{
+  "name": "Deniz Karahan — Kişisel Blog ve Portfolyo",
+  "description": "Siyah beyaz monokrom temalı kişisel blog, hakkımda bilgileri ve sosyal hesaplar dizini.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
