@@ -1,7 +1,10 @@
 import { BlogPost, ProfileData } from '../types/blog';
+import heroPortraitImg from '../assets/images/hero_author_portrait_1796887198004.jpg';
+import archImg from '../assets/images/blog_minimalist_architecture_1796887199603.jpg';
+import deskImg from '../assets/images/blog_analog_desk_1796887198938.jpg';
+import streetImg from '../assets/images/blog_istanbul_street_1796887199928.jpg';
 
-export const HERO_PORTRAIT_URL =
-  '/src/assets/images/hero_author_portrait_1796887198004.jpg';
+export const HERO_PORTRAIT_URL = heroPortraitImg;
 
 export const INITIAL_PROFILE: ProfileData = {
   name: 'Deniz Karahan',
@@ -111,7 +114,7 @@ export const INITIAL_POSTS: BlogPost[] = [
     category: 'Tasarım',
     date: '04 Aralık 2026',
     readTime: '6 dk okuma',
-    image: '/src/assets/images/blog_minimalist_architecture_1796887199603.jpg',
+    image: archImg,
     imageAlt: 'Siyah beyaz minimalist beton mimari ve keskin gölge geometrisi',
     featured: true,
     content: [
@@ -128,7 +131,7 @@ export const INITIAL_POSTS: BlogPost[] = [
     category: 'Deneme',
     date: '22 Kasım 2026',
     readTime: '4 dk okuma',
-    image: '/src/assets/images/blog_analog_desk_1796887198938.jpg',
+    image: deskImg,
     imageAlt: 'Taş masa üzerinde açık defter, dolma kalem, mekanik klavye ve espresso fincanı',
     content: [
       'Uzun süre boyunca uyandığım ilk dakikada telefonumu elime alıp gece boyunca gelen mesajları ve haber akışını kontrol ettim. Günün geri kalanında zihnimin neden sürekli dağınık olduğunu anlamam birkaç yılımı aldı: Başkalarının gündemini kendi günümün ilk satırına yazıyordum.',
@@ -144,7 +147,7 @@ export const INITIAL_POSTS: BlogPost[] = [
     category: 'Fotoğraf',
     date: '11 Kasım 2026',
     readTime: '5 dk okuma',
-    image: '/src/assets/images/blog_istanbul_street_1796887199928.jpg',
+    image: streetImg,
     imageAlt: 'Sisli sahil yürüyüş yolunda siyah beyaz siluetler ve sokak lambaları',
     content: [
       'Renkli fotoğraf çoğu zaman izleyiciyi kıyafetlerin, tabelaların veya gökyüzünün canlılığıyla büyüler. Ancak kamerayı siyah beyaza aldığınızda geriye sadece biçim, ritim ve duygu kalır.',

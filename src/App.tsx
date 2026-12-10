@@ -3,7 +3,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import { useEffect, useState } from 'react';
+import React, { Component, ErrorInfo, ReactNode, useEffect, useState } from 'react';
 import { AboutSection } from './components/AboutSection';
 import { AccountsContactSection } from './components/AccountsContactSection';
 import { ArticleModal } from './components/ArticleModal';
@@ -23,23 +23,104 @@ const STORAGE_PROFILE_KEY = 'monochrome_blog_profile_v1';
 const STORAGE_POSTS_KEY = 'monochrome_blog_posts_v1';
 const STORAGE_THEME_KEY = 'monochrome_blog_theme_v1';
 
-function readStoredJson<T>(key: string, fallback: T): T {
-  try {
-    const raw = window.localStorage.getItem(key);
-    if (!raw) return fallback;
-    return JSON.parse(raw) as T;
-  } catch {
-    return fallback;
+interface ErrorBoundaryState {
+  hasError: boolean;
+}
+
+class ErrorBoundary extends Component<{ children: ReactNode }, ErrorBoundaryState> {
+  state: ErrorBoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(): ErrorBoundaryState {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo): void {
+    console.error('Uygulama hatası:', error, info);
+  }
+
+  render(): ReactNode {
+    if (this.state.hasError) {
+      return (
+        <div className="flex min-h-screen flex-col items-center justify-center bg-white px-6 text-center text-neutral-950 dark:bg-[#050505] dark:text-white">
+          <h1 className="font-display text-2xl font-semibold">Bir şeyler ters gitti</h1>
+          <p className="mt-2 max-w-md text-sm text-neutral-600 dark:text-neutral-400">
+            Kayıtlı tarayıcı verileri sıfırlanarak sayfa yeniden başlatılabilir.
+          </p>
+          <button
+            type="button"
+            onClick={() => {
+              try {
+                window.localStorage.removeItem(STORAGE_PROFILE_KEY);
+                window.localStorage.removeItem(STORAGE_POSTS_KEY);
+              } catch {
+                // Ignore storage errors
+              }
+              window.location.reload();
+            }}
+            className="mt-6 rounded-lg bg-neutral-950 px-5 py-2.5 text-xs font-medium text-white dark:bg-white dark:text-neutral-950"
+          >
+            Sayfayı Yenile
+          </button>
+        </div>
+      );
+    }
+    return this.props.children;
   }
 }
 
-export default function App() {
-  const [profile, setProfile] = useState<ProfileData>(() =>
-    readStoredJson<ProfileData>(STORAGE_PROFILE_KEY, INITIAL_PROFILE)
-  );
-  const [posts, setPosts] = useState<BlogPost[]>(() =>
-    readStoredJson<BlogPost[]>(STORAGE_POSTS_KEY, INITIAL_POSTS)
-  );
+function readStoredProfile(): ProfileData {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_PROFILE_KEY);
+    if (!raw) return INITIAL_PROFILE;
+    const parsed = JSON.parse(raw) as Partial<ProfileData>;
+    if (!parsed || typeof parsed !== 'object') return INITIAL_PROFILE;
+    return {
+      ...INITIAL_PROFILE,
+      ...parsed,
+      aboutParagraphs: Array.isArray(parsed.aboutParagraphs)
+        ? parsed.aboutParagraphs
+        : INITIAL_PROFILE.aboutParagraphs,
+      details: Array.isArray(parsed.details)
+        ? parsed.details
+        : INITIAL_PROFILE.details,
+      disciplines: Array.isArray(parsed.disciplines)
+        ? parsed.disciplines
+        : INITIAL_PROFILE.disciplines,
+      accounts: Array.isArray(parsed.accounts)
+        ? parsed.accounts
+        : INITIAL_PROFILE.accounts,
+    };
+  } catch {
+    return INITIAL_PROFILE;
+  }
+}
+
+function readStoredPosts(): BlogPost[] {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_POSTS_KEY);
+    if (!raw) return INITIAL_POSTS;
+    const parsed = JSON.parse(raw) as BlogPost[];
+    if (!Array.isArray(parsed)) return INITIAL_POSTS;
+
+    const bundledMap = new Map(INITIAL_POSTS.map((p) => [p.id, p.image]));
+    return parsed.map((post) => {
+      if (
+        post.image &&
+        post.image.startsWith('/src/assets/images/') &&
+        bundledMap.has(post.id)
+      ) {
+        return { ...post, image: bundledMap.get(post.id) };
+      }
+      return post;
+    });
+  } catch {
+    return INITIAL_POSTS;
+  }
+}
+
+function MainApp() {
+  const [profile, setProfile] = useState<ProfileData>(readStoredProfile);
+  const [posts, setPosts] = useState<BlogPost[]>(readStoredPosts);
   const [isDark, setIsDark] = useState<boolean>(() => {
     try {
       return window.localStorage.getItem(STORAGE_THEME_KEY) === 'dark';
@@ -160,5 +241,13 @@ export default function App() {
         onResetAll={handleResetAll}
       />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <MainApp />
+    </ErrorBoundary>
   );
 }
